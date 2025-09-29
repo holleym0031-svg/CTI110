@@ -1,0 +1,307 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>CyberSec Mini‑Game</title>
+  <style>
+    :root{
+      --bg:#0b1020; --panel:#121a32; --accent:#6ee7ff; --good:#22c55e; --bad:#ef4444; --muted:#94a3b8; --text:#e5e7eb; --warn:#f59e0b;
+    }
+    *{box-sizing:border-box}
+    body{margin:0;background:radial-gradient(1200px 700px at 80% -10%, #142141 0%, #0b1020 60%); color:var(--text); font:16px/1.45 system-ui, -apple-system, Segoe UI, Roboto, "Helvetica Neue", Arial, "Noto Sans", "Apple Color Emoji", "Segoe UI Emoji"}
+    .wrap{max-width:1100px;margin:0 auto;padding:24px}
+    header{display:flex;align-items:center;gap:16px;flex-wrap:wrap}
+    .logo{width:44px;height:44px;border-radius:12px;background:linear-gradient(135deg,#1f7aff,#6ee7ff);display:grid;place-items:center;box-shadow:0 10px 30px rgba(110,231,255,.25)}
+    .logo svg{filter:drop-shadow(0 2px 6px rgba(0,0,0,.25))}
+    h1{margin:0;font-size:22px;letter-spacing:.3px}
+    .panel{background:var(--panel);border:1px solid rgba(255,255,255,.06);border-radius:16px;box-shadow:0 10px 40px rgba(0,0,0,.35)}
+    .topbar{display:flex;gap:10px;flex-wrap:wrap;align-items:center;justify-content:space-between;padding:14px 16px;border-bottom:1px solid rgba(255,255,255,.06)}
+    .modes{display:flex;gap:8px;flex-wrap:wrap}
+    button{appearance:none;border:1px solid rgba(255,255,255,.12);background:#0f1833;color:var(--text);padding:10px 14px;border-radius:12px;cursor:pointer;transition:.2s; font-weight:600}
+    button:hover{transform:translateY(-1px);box-shadow:0 8px 20px rgba(0,0,0,.25)}
+    button[aria-pressed="true"], .btn-primary{background:linear-gradient(135deg,#1f7aff,#6ee7ff);color:#00243a;border-color:transparent}
+    .content{padding:16px}
+    .grid{display:grid;grid-template-columns:1fr;gap:16px}
+    @media(min-width:900px){.grid{grid-template-columns:1fr 320px}}
+    .card{background:#0c1430;border:1px solid rgba(255,255,255,.06);border-radius:14px;padding:14px}
+    .muted{color:var(--muted)}
+    .kpi{display:flex;gap:12px;flex-wrap:wrap}
+    .chip{background:#0b1126;border:1px solid rgba(255,255,255,.08);padding:8px 10px;border-radius:999px;font-size:13px}
+    .chip.good{border-color:rgba(34,197,94,.4);color:#bbf7d0}
+    .chip.bad{border-color:rgba(239,68,68,.4);color:#fecaca}
+    .chip.warn{border-color:rgba(245,158,11,.4);color:#fde68a}
+    .question{font-weight:700;margin:4px 0 8px}
+    .answers{display:grid;gap:8px}
+    .answers button{justify-content:flex-start}
+    .answers button.correct{outline:2px solid var(--good); background:rgba(34,197,94,.08)}
+    .answers button.incorrect{outline:2px solid var(--bad); background:rgba(239,68,68,.08)}
+    .footer{display:flex;justify-content:space-between;align-items:center;margin-top:10px}
+    .email{background:#0b132b;border:1px dashed rgba(255,255,255,.15);padding:12px;border-radius:12px}
+    .email .hdr{display:flex;gap:12px;flex-wrap:wrap;font-size:13px;color:#cbd5e1}
+    input[type="text"], input[type="password"]{width:100%;padding:10px 12px;border-radius:10px;border:1px solid rgba(255,255,255,.12);background:#0b1024;color:var(--text)}
+    .meter{height:12px;border-radius:999px;background:#0b1126;border:1px solid rgba(255,255,255,.08);overflow:hidden}
+    .meter > div{height:100%;width:0%;transition:width .3s ease}
+    .note{font-size:13px;color:#cbd5e1}
+    .badge{display:inline-block;padding:6px 10px;border-radius:999px;background:rgba(110,231,255,.15);border:1px solid rgba(110,231,255,.4);color:#cffafe;font-size:12px}
+    .hidden{display:none}
+    .rightcol .card{position:sticky;top:16px}
+    a{color:var(--accent)}
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <header>
+      <div class="logo" aria-hidden="true">
+        <svg width="24" height="24" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
+          <path d="M12 2l7 4v12l-7 4-7-4V6l7-4z" fill="white" opacity=".9"/>
+          <path d="M8 9.5l4-2 4 2v5l-4 2-4-2v-5z" fill="#0ea5e9"/>
+        </svg>
+      </div>
+      <h1>CyberSec Mini‑Game <span class="badge">learn by playing</span></h1>
+    </header>
+
+    <section class="panel" id="app" aria-live="polite">
+      <div class="topbar">
+        <div class="modes" role="toolbar" aria-label="Game modes">
+          <button class="btn-primary" id="mode-quiz" aria-pressed="true">1) Quiz</button>
+          <button id="mode-phish">2) Phishing Detective</button>
+          <button id="mode-password">3) Password Forge</button>
+        </div>
+        <div class="kpi">
+          <span class="chip" id="kpi-score">Score: 0</span>
+          <span class="chip warn" id="kpi-streak">Streak: 0</span>
+          <span class="chip good" id="kpi-badges">Badges: 0</span>
+        </div>
+      </div>
+
+      <div class="content grid">
+        <div>
+          <div class="card" id="screen-quiz"></div>
+          <div class="card hidden" id="screen-phish"></div>
+          <div class="card hidden" id="screen-password"></div>
+        </div>
+        <div class="rightcol">
+          <div class="card">
+            <div style="display:flex;justify-content:space-between;align-items:center;gap:8px">
+              <strong>Progress</strong>
+              <button id="btn-reset" title="Reset your profile">Reset</button>
+            </div>
+            <p class="muted">Your score and badges save in your browser (localStorage). Reset to start fresh.</p>
+            <div class="meter" aria-label="XP meter"><div id="xpbar"></div></div>
+            <p class="note" id="xptext">0 / 500 XP</p>
+            <hr style="border-color:rgba(255,255,255,.08)" />
+            <strong>Badges</strong>
+            <ul id="badgelist" class="muted" style="padding-left:18px;margin-top:8px">
+              <li>No badges yet — complete challenges to earn some!</li>
+            </ul>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <footer style="opacity:.8; margin-top:16px" class="muted">
+      Built for learning: phishing recognition, safe passwords, and core security concepts. Customize questions in <code>questions</code> inside the script.
+    </footer>
+  </div>
+
+  <script>
+  // ---------- Persistence & Profile ----------
+  const PROFILE_KEY = 'cybersec_game_profile_v1';
+  const defaultProfile = { score:0, streak:0, badges:[], xp:0 };
+  const profile = loadProfile();
+  function loadProfile(){
+    try { return JSON.parse(localStorage.getItem(PROFILE_KEY)) || {...defaultProfile}; } catch { return {...defaultProfile}; }
+  }
+  function saveProfile(){ localStorage.setItem(PROFILE_KEY, JSON.stringify(profile)); renderHUD(); }
+  function resetProfile(){ Object.assign(profile, {...defaultProfile}); saveProfile(); renderAll(); }
+
+  // ---------- Utilities ----------
+  const $ = s => document.querySelector(s);
+  const $$ = s => Array.from(document.querySelectorAll(s));
+  function shuffle(a){ for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]} return a; }
+  function awardXP(n){ profile.xp = Math.max(0, Math.min(500, profile.xp + n)); if(profile.xp>=500 && !profile.badges.includes('Max XP')){ addBadge('Max XP'); }
+    saveProfile(); }
+  function addBadge(name){ if(!profile.badges.includes(name)){ profile.badges.push(name); profile.score+=50; awardXP(30); saveProfile(); toast(`🏅 Badge earned: ${name}`); renderBadges(); } }
+  function toast(msg){ const t=document.createElement('div'); t.textContent=msg; Object.assign(t.style,{position:'fixed',bottom:'16px',left:'50%',transform:'translateX(-50%)',background:'#0b132b',border:'1px solid rgba(255,255,255,.15)',padding:'10px 14px',borderRadius:'12px',zIndex:9999}); document.body.appendChild(t); setTimeout(()=>t.remove(),2200); }
+
+  // ---------- HUD ----------
+  function renderHUD(){
+    $('#kpi-score').textContent = `Score: ${profile.score}`;
+    $('#kpi-streak').textContent = `Streak: ${profile.streak}`;
+    $('#kpi-badges').textContent = `Badges: ${profile.badges.length}`;
+    $('#xpbar').style.width = `${(profile.xp/500)*100}%`;
+    $('#xptext').textContent = `${profile.xp} / 500 XP`;
+    renderBadges();
+  }
+  function renderBadges(){
+    const ul = $('#badgelist');
+    ul.innerHTML = '';
+    if(profile.badges.length===0){ ul.innerHTML='<li>No badges yet — complete challenges to earn some!</li>'; return; }
+    profile.badges.forEach(b=>{
+      const li=document.createElement('li'); li.textContent=b; ul.appendChild(li);
+    });
+  }
+
+  // ---------- Mode Switching ----------
+  const screens = {
+    quiz: $('#screen-quiz'),
+    phish: $('#screen-phish'),
+    password: $('#screen-password')
+  };
+  function setMode(mode){
+    Object.entries(screens).forEach(([k,el])=> el.classList.toggle('hidden', k!==mode));
+    $$('#app .topbar .modes button').forEach(btn=> btn.setAttribute('aria-pressed','false'));
+    $(`#mode-${mode}`).setAttribute('aria-pressed','true');
+    if(mode==='quiz') renderQuiz();
+    if(mode==='phish') renderPhish();
+    if(mode==='password') renderPassword();
+  }
+
+  // ---------- Quiz Mode ----------
+  const questions = shuffle([
+    {q:'What is the MOST effective second factor for protecting logins?', a:['SMS code','Email link','Authenticator app / Passkey','Security question'], correct:2, why:'Time‑based authenticator codes or passkeys resist SIM‑swap and inbox compromise.'},
+    {q:'You plug a found USB stick into your PC. This is…', a:['Okay if you scan it first','A bad idea (USB drop attack)','Fine on a work PC','Safe if it’s small capacity'], correct:1, why:'Attackers preload malware (“USB drop”). Never plug unknown devices into trusted machines.'},
+    {q:'Best practice for passwords is to…', a:['Use one long unique per site via a manager','Re‑use strong ones to remember','Keep them short but complex','Write them in email drafts'], correct:0, why:'A password manager enables unique, high‑entropy secrets for each site.'},
+    {q:'HTTP vs HTTPS — the S means…', a:['Faster','Secure (encrypted + authenticated)','Signed by your ISP','Single‑use'], correct:1, why:'HTTPS provides TLS encryption and server authentication.'},
+    {q:'Which is a social engineering red flag?', a:['Typos','Urgency & consequences','Odd sender domains','All of the above'], correct:3, why:'Red flags often cluster: urgency + mismatched domains + weird tone.'},
+    {q:'Least privilege means…', a:['Admins for everyone','Give only needed access','Read‑only is always safe','Rotate people often'], correct:1, why:'Limit blast radius by granting minimum rights required to work.'},
+    {q:'A VPN primarily…', a:['Eliminates all tracking','Encrypts traffic between you and the VPN','Makes you anonymous','Improves Wi‑Fi speed'], correct:1, why:'VPNs secure the path to the provider; they don’t guarantee anonymity.'},
+    {q:'Ransomware typically spreads via…', a:['Phishing attachments/macros','Random Wi‑Fi','Printer ink','GPU drivers'], correct:0, why:'Malicious attachments & macros remain a common initial vector.'},
+    {q:'Multi‑factor prompts you didn’t initiate suggest…', a:['Service outage','MFA fatigue attack','New feature','Battery saver'], correct:1, why:'Attackers spam push requests hoping you’ll approve one.'},
+    {q:'Public Wi‑Fi best practice:', a:['Disable auto‑join, use HTTPS/VPN','Turn off phone','Forget all networks','Use WEP'], correct:0, why:'Reduce exposure and encrypt traffic over untrusted networks.'}
+  ]).slice(0,10);
+
+  let quizIdx = 0;
+  function renderQuiz(){
+    const el = screens.quiz; el.innerHTML='';
+    if(quizIdx >= questions.length){
+      const pct = Math.round((profile.score % 1000)/10);
+      el.innerHTML = `
+        <div class="question">🏁 Quiz complete!</div>
+        <p>You finished ${questions.length} questions. Keep playing other modes for more XP.</p>
+        <div class="footer"><button onclick="quizIdx=0; renderQuiz()" class="btn-primary">Replay Quiz</button></div>`;
+      addBadge('Quiz Finisher');
+      return;
+    }
+    const item = questions[quizIdx];
+    const q = document.createElement('div');
+    q.innerHTML = `<div class="question">Q${quizIdx+1}. ${item.q}</div>`;
+    const answers = document.createElement('div'); answers.className='answers';
+    item.a.forEach((txt,i)=>{
+      const b=document.createElement('button'); b.textContent=txt; b.onclick=()=> answerQuiz(i===item.correct, item.why, b, answers);
+      answers.appendChild(b);
+    });
+    el.appendChild(q); el.appendChild(answers);
+  }
+  function answerQuiz(ok, why, btn, container){
+    container.querySelectorAll('button').forEach(b=> b.disabled=true);
+    if(ok){ btn.classList.add('correct'); profile.score+=20; profile.streak++; awardXP(20); if(profile.streak%3===0) addBadge('On a Roll'); }
+    else { btn.classList.add('incorrect'); profile.streak=0; awardXP(5); }
+    saveProfile();
+    const note=document.createElement('p'); note.className='note'; note.innerHTML = (ok? '✅ Correct. ':'❌ Not quite. ') + why;
+    screens.quiz.appendChild(note);
+    const nav=document.createElement('div'); nav.className='footer';
+    const next=document.createElement('button'); next.textContent='Next'; next.className='btn-primary'; next.onclick=()=>{ quizIdx++; renderQuiz(); };
+    nav.appendChild(next); screens.quiz.appendChild(nav);
+  }
+
+  // ---------- Phishing Detective ----------
+  const emails = shuffle([
+    { from:'IT Support <it-support@contoso-secure.com>', subject:'Password Expiring: Action Required', body:'Your password expires TODAY. Click here to keep your account. Failure to act will result in LOCKOUT.', legit:false, clues:['Urgent language','Off-domain sender (@contoso-secure.com not @contoso.com)','Generic greeting','Link asks for credentials'] },
+    { from:'Registrar <registrar@ftcc.edu>', subject:'Fall schedule change window', body:'Reminder: the Add/Drop period closes Friday at 5pm. Use the official portal.', legit:true, clues:['Correct domain','No credential harvesting','Reasonable tone'] },
+    { from:'Apple <no-reply@apple.com>', subject:'Sign-in from new device', body:'If this was not you, review your account settings. Do not share your code with anyone.', legit:true, clues:['No link to login page in email body','Standard notice','No threats'] },
+    { from:'Giveaway Team <rewards@amaz0n-prize.com>', subject:'You WON a $1000 Gift Card!!!', body:'Claim now in 15 minutes or we pick someone else. Log in with your Amazon ID.', legit:false, clues:['Look‑alike domain','Excessive punctuation','Short deadline','Cred harvesting'] },
+  ]);
+  let phishIdx = 0;
+  function renderPhish(){
+    const el = screens.phish; el.innerHTML=''; if(phishIdx>=emails.length){ el.innerHTML = `<p>All messages reviewed. Great job!</p><div class='footer'><button class='btn-primary' onclick='phishIdx=0; renderPhish()'>Review Again</button></div>`; addBadge('Phish Hunter'); return; }
+    const m = emails[phishIdx];
+    const box = document.createElement('div'); box.className='email';
+    box.innerHTML = `<div class='hdr'><span><strong>From:</strong> ${m.from}</span><span><strong>Subject:</strong> ${m.subject}</span></div><p style='margin:.6em 0 0'>${m.body}</p>`;
+    el.appendChild(box);
+    const actions = document.createElement('div'); actions.className='answers';
+    const b1=document.createElement('button'); b1.textContent='Mark as PHISH';
+    const b2=document.createElement('button'); b2.textContent='Looks Legit';
+    actions.append(b1,b2); el.appendChild(actions);
+    function finish(ok){
+      [b1,b2].forEach(b=>b.disabled=true);
+      if(ok){ profile.score+=25; profile.streak++; awardXP(25);} else { profile.streak=0; awardXP(5);} saveProfile();
+      const ul=document.createElement('ul'); ul.className='note';
+      (m.clues||[]).forEach(c=>{ const li=document.createElement('li'); li.textContent=c; ul.appendChild(li); });
+      el.appendChild(ul);
+      const nav=document.createElement('div'); nav.className='footer';
+      const next=document.createElement('button'); next.textContent='Next'; next.className='btn-primary'; next.onclick=()=>{ phishIdx++; renderPhish(); };
+      nav.appendChild(next); el.appendChild(nav);
+    }
+    b1.onclick=()=>finish(!m.legit);
+    b2.onclick=()=>finish(m.legit);
+  }
+
+  // ---------- Password Forge ----------
+  function estimateEntropy(pw){
+    if(!pw) return 0;
+    // crude character set size estimate
+    let set=0; if(/[a-z]/.test(pw)) set+=26; if(/[A-Z]/.test(pw)) set+=26; if(/[0-9]/.test(pw)) set+=10; if(/[^a-zA-Z0-9]/.test(pw)) set+=33;
+    const H = Math.round(Math.log2(Math.max(1,set)) * pw.length); // bits
+    return H;
+  }
+  function strengthLabel(bits){
+    if(bits>=80) return {label:'Strong', color:'linear-gradient(90deg,#22c55e,#6ee7ff)'};
+    if(bits>=60) return {label:'Good', color:'#22c55e'};
+    if(bits>=40) return {label:'Fair', color:'#f59e0b'};
+    return {label:'Weak', color:'#ef4444'};
+  }
+  function renderPassword(){
+    const el = screens.password; el.innerHTML = `
+      <div style='display:grid; gap:10px'>
+        <label><strong>Forge a password (goal: reach <em>Strong</em>)</strong></label>
+        <input type='password' id='pw' placeholder='Type here…' autocomplete='off' />
+        <div class='meter'><div id='pwmeter'></div></div>
+        <p class='note' id='pwnote'>Start typing to see feedback.</p>
+        <div class='answers'>
+          <button id='btn-passphrase'>Generate memorable passphrase</button>
+          <button id='btn-complete' disabled class='btn-primary'>Claim Badge</button>
+        </div>
+        <div class='card' style='background:#0a1127'>
+          <strong>Tips</strong>
+          <ul class='note'>
+            <li>Long + unique per site beats short + complex.</li>
+            <li>Prefer a <em>password manager</em> and enable <em>MFA</em>.</li>
+            <li>Avoid common substitutions (P@ssw0rd!). Attackers know them.</li>
+          </ul>
+        </div>
+      </div>`;
+
+    const input = $('#pw'); const bar = $('#pwmeter'); const note = $('#pwnote'); const done = $('#btn-complete');
+    input.addEventListener('input', ()=>{
+      const bits = estimateEntropy(input.value);
+      const s = strengthLabel(bits);
+      bar.style.width = Math.min(100, Math.round(bits)) + '%';
+      bar.style.background = s.color;
+      note.innerHTML = `Entropy ≈ <strong>${bits}</strong> bits — <strong>${s.label}</strong>`;
+      done.disabled = !(s.label==='Strong');
+    });
+    $('#btn-passphrase').onclick = ()=>{
+      const words = 'river neon pixel toaster falcon comet velvet orbit kiwi canyon ember lilac magnet quartz rocket solar timber walnut yodel cactus dune apex lotus pizza jazz maple ocean coral panda tiger lava zephyr nova plasma ember gamma omega marble citrus turbo vapor waffle zebra moss ghost cloud frost'.split(' ');
+      const pick = () => words[Math.floor(Math.random()*words.length)];
+      const pass = `${pick()}-${pick()}-${pick()}-${Math.floor(10+Math.random()*89)}`;
+      input.value = pass; input.dispatchEvent(new Event('input'));
+    };
+    done.onclick = ()=>{ profile.score+=40; profile.streak++; awardXP(35); addBadge('Password Smith'); };
+  }
+
+  // ---------- Bootstrap ----------
+  $('#mode-quiz').onclick = ()=> setMode('quiz');
+  $('#mode-phish').onclick = ()=> setMode('phish');
+  $('#mode-password').onclick = ()=> setMode('password');
+  $('#btn-reset').onclick = resetProfile;
+
+  function renderAll(){ renderHUD(); renderQuiz(); }
+  renderAll();
+
+  // accessibility nicety
+  document.addEventListener('keydown', (e)=>{ if(e.key==='1') setMode('quiz'); if(e.key==='2') setMode('phish'); if(e.key==='3') setMode('password'); });
+  </script>
+</body>
+</html>
